@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Irregular Verbs Game</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #1a1035;
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin: 16px 0 4px;
+    background: linear-gradient(90deg, #f9a825, #ff6f91);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-align: center;
+  }
+
+  .subtitle {
+    font-size: 0.78rem;
+    color: #a89bc2;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .score-bar {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 400px;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+
+  .score-item {
+    background: #2d2050;
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 0.78rem;
+    color: #c9b8e8;
+    flex: 1;
+    text-align: center;
+  }
+
+  .score-item span {
+    display: block;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .mode-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 9px;
+    border-radius: 10px;
+    border: 2px solid #3d2d6a;
+    background: transparent;
+    color: #a89bc2;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: #6c3fc5;
+    border-color: #6c3fc5;
+    color: #fff;
+  }
+
+  .card {
+    background: linear-gradient(135deg, #2d2050 0%, #1e163a 100%);
+    border: 2px solid #3d2d6a;
+    border-radius: 20px;
+    padding: 28px 20px 20px;
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+    margin-bottom: 16px;
+    position: relative;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .verb-label {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    color: #a89bc2;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .verb-main {
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 6px;
+    line-height: 1;
+  }
+
+  .translation {
+    font-size: 1rem;
+    color: #f9a825;
+    margin-bottom: 18px;
+    font-style: italic;
+  }
+
+  .forms-row {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .form-box {
+    background: #1a1035;
+    border: 2px solid #3d2d6a;
+    border-radius: 12px;
+    padding: 10px 16px;
+    min-width: 100px;
+    text-align: center;
+  }
+
+  .form-box .label {
+    font-size: 0.6rem;
+    color: #7a6aa0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .form-box .value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #d4c2ff;
+  }
+
+  .progress-bar {
+    width: 100%;
+    max-width: 400px;
+    height: 6px;
+    background: #2d2050;
+    border-radius: 3px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #6c3fc5, #ff6f91);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  /* QUIZ MODE */
+  .quiz-question {
+    font-size: 0.75rem;
+    color: #a89bc2;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .quiz-verb {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .quiz-hint {
+    font-size: 0.85rem;
+    color: #f9a825;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    max-width: 400px;
+    margin-bottom: 12px;
+  }
+
+  .option-btn {
+    background: #2d2050;
+    border: 2px solid #3d2d6a;
+    border-radius: 14px;
+    padding: 14px 10px;
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    line-height: 1.3;
+  }
+
+  .option-btn:active { transform: scale(0.97); }
+
+  .option-btn.correct {
+    background: #1a4a2e;
+    border-color: #2ecc71;
+    color: #2ecc71;
+  }
+
+  .option-btn.wrong {
+    background: #4a1a1a;
+    border-color: #e74c3c;
+    color: #e74c3c;
+  }
+
+  .feedback {
+    font-size: 1rem;
+    font-weight: 700;
+    min-height: 28px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .feedback.correct { color: #2ecc71; }
+  .feedback.wrong { color: #e74c3c; }
+
+  .next-btn {
+    background: linear-gradient(135deg, #6c3fc5, #9b59b6);
+    border: none;
+    border-radius: 14px;
+    padding: 14px 40px;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    width: 100%;
+    max-width: 400px;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+    transition: opacity 0.2s;
+  }
+
+  .next-btn:active { opacity: 0.85; }
+
+  /* MATCH MODE */
+  .match-container {
+    width: 100%;
+    max-width: 400px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .match-col { display: flex; flex-direction: column; gap: 10px; }
+
+  .match-btn {
+    background: #2d2050;
+    border: 2px solid #3d2d6a;
+    border-radius: 12px;
+    padding: 13px 8px;
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .match-btn.selected {
+    border-color: #f9a825;
+    background: #3a2a10;
+    color: #f9a825;
+  }
+
+  .match-btn.matched {
+    border-color: #2ecc71;
+    background: #1a4a2e;
+    color: #2ecc71;
+    cursor: default;
+  }
+
+  .match-btn.wrong-match {
+    border-color: #e74c3c;
+    background: #4a1a1a;
+    animation: shake 0.3s;
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* VOICE MODE */
+  .mic-btn {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #6c3fc5, #ff6f91);
+    font-size: 2.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px auto 6px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(108,63,197,0.5);
+  }
+  .mic-btn:active { transform: scale(0.93); }
+  .mic-btn.listening {
+    animation: mic-pulse 1s infinite;
+    background: linear-gradient(135deg, #e74c3c, #ff6f91);
+  }
+  @keyframes mic-pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(231,76,60,0.5); }
+    50% { box-shadow: 0 0 0 16px rgba(231,76,60,0); }
+  }
+  .voice-status {
+    font-size: 0.8rem;
+    color: #a89bc2;
+    min-height: 22px;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .voice-result {
+    font-size: 1.3rem;
+    font-weight: 700;
+    min-height: 36px;
+    text-align: center;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+  .voice-verb-display {
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: #fff;
+    margin: 6px 0 2px;
+  }
+  .voice-task {
+    font-size: 0.72rem;
+    color: #a89bc2;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .voice-hint { color: #f9a825; font-style: italic; font-size: 0.9rem; margin-bottom: 10px; }
+  .voice-answer-reveal {
+    background: #1a4a2e;
+    border: 2px solid #2ecc71;
+    border-radius: 14px;
+    padding: 12px 20px;
+    margin: 8px 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #2ecc71;
+    display: none;
+    text-align: center;
+  }
+  .no-support {
+    background: #3a2a10;
+    border: 2px solid #f9a825;
+    border-radius: 14px;
+    padding: 16px;
+    color: #f9a825;
+    font-size: 0.85rem;
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  /* RESULT */
+  .result-screen {
+    text-align: center;
+    padding: 20px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .result-emoji { font-size: 4rem; margin-bottom: 12px; }
+  .result-title { font-size: 1.6rem; font-weight: 900; margin-bottom: 8px; }
+  .result-score { font-size: 1.1rem; color: #a89bc2; margin-bottom: 24px; }
+
+  .restart-btn {
+    background: linear-gradient(135deg, #f9a825, #ff6f91);
+    border: none;
+    border-radius: 14px;
+    padding: 16px 40px;
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 900;
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: #6c3fc5;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    letter-spacing: 1px;
+  }
+
+  .speak-btn {
+    background: #3d2d6a;
+    border: none;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    margin: 4px;
+    flex-shrink: 0;
+  }
+  .speak-btn:active { transform: scale(0.9); background: #6c3fc5; }
+  .speak-btn.speaking { background: #6c3fc5; animation: pulse 0.6s infinite alternate; }
+
+  @keyframes pulse {
+    from { box-shadow: 0 0 0 0 rgba(108,63,197,0.6); }
+    to { box-shadow: 0 0 0 8px rgba(108,63,197,0); }
+  }
+
+  .verb-with-sound {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .form-box-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .form-box .value { font-size: 1rem; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<h1>🎮 Irregular Verbs</h1>
+<p class="subtitle">Learn English verb forms through games</p>
+
+<div class="score-bar">
+  <div class="score-item">✅ Correct<span id="score-correct">0</span></div>
+  <div class="score-item">❌ Wrong<span id="score-wrong">0</span></div>
+  <div class="score-item">🔥 Streak<span id="score-streak">0</span></div>
+</div>
+
+<div class="mode-tabs">
+  <button class="tab active" onclick="setMode('flashcard')">📚 Cards</button>
+  <button class="tab" onclick="setMode('quiz')">🧠 Quiz</button>
+  <button class="tab" onclick="setMode('match')">🔗 Match</button>
+  <button class="tab" onclick="setMode('voice')">🎤 Voice</button>
+</div>
+
+<div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+<!-- FLASHCARD MODE -->
+<div id="flashcard-mode">
+  <div class="card" id="flashcard" onclick="flipCard()">
+    <div class="badge">tap to flip</div>
+    <div class="verb-label" id="fc-label">Infinitive</div>
+    <div class="verb-with-sound">
+      <div class="verb-main" id="fc-verb"></div>
+      <button class="speak-btn" id="fc-speak-inf" onclick="speakWord(event, 'inf')" title="Listen">🔊</button>
+    </div>
+    <div class="translation" id="fc-translation"></div>
+    <div class="forms-row hidden" id="fc-forms">
+      <div class="form-box">
+        <div class="label">Past Simple</div>
+        <div class="form-box-inner">
+          <div class="value" id="fc-past"></div>
+          <button class="speak-btn" style="width:32px;height:32px;font-size:0.9rem" onclick="speakWord(event,'past')" title="Listen">🔊</button>
+        </div>
+      </div>
+      <div class="form-box">
+        <div class="label">Past Participle</div>
+        <div class="form-box-inner">
+          <div class="value" id="fc-pp"></div>
+          <button class="speak-btn" style="width:32px;height:32px;font-size:0.9rem" onclick="speakWord(event,'pp')" title="Listen">🔊</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="next-btn" onclick="nextFlashcard()">Next verb →</button>
+</div>
+
+<!-- QUIZ MODE -->
+<div id="quiz-mode" class="hidden">
+  <div class="card">
+    <div class="quiz-question" id="q-question">What is the Past Simple of:</div>
+    <div class="verb-with-sound">
+      <div class="quiz-verb" id="q-verb"></div>
+      <button class="speak-btn" onclick="speakWord(event,'quiz-inf')" title="Listen">🔊</button>
+    </div>
+    <div class="quiz-hint" id="q-hint"></div>
+  </div>
+  <div class="options-grid" id="options-grid"></div>
+  <div class="feedback" id="q-feedback"></div>
+  <button class="next-btn" id="q-next" onclick="nextQuiz()" style="display:none">Next →</button>
+</div>
+
+<!-- VOICE MODE -->
+<div id="voice-mode" class="hidden">
+  <div id="voice-support-check"></div>
+  <div id="voice-game-area">
+    <div class="card" style="min-height:180px">
+      <div class="voice-task" id="v-task">Say the Past Simple of:</div>
+      <div class="verb-with-sound">
+        <div class="voice-verb-display" id="v-verb"></div>
+        <button class="speak-btn" onclick="speakWord(event,'voice-inf')" title="Listen">🔊</button>
+      </div>
+      <div class="voice-hint" id="v-hint"></div>
+      <div class="voice-answer-reveal" id="v-reveal"></div>
+    </div>
+    <div class="voice-result" id="v-result"></div>
+    <div class="voice-status" id="v-status">Press the mic and say the answer</div>
+    <button class="mic-btn" id="mic-btn" onclick="toggleMic()">🎤</button>
+    <div style="display:flex;gap:10px;width:100%;max-width:400px;margin-top:10px">
+      <button class="next-btn" style="margin:0;flex:1" onclick="showAnswer()">👁 Show answer</button>
+      <button class="next-btn" style="margin:0;flex:1;background:linear-gradient(135deg,#2ecc71,#27ae60)" onclick="nextVoice()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MATCH MODE -->
+<div id="match-mode" class="hidden">
+  <div style="text-align:center;color:#a89bc2;font-size:0.8rem;margin-bottom:12px;width:100%;max-width:400px">
+    Match the verb with its Past Simple form
+  </div>
+  <div class="match-container">
+    <div class="match-col" id="match-left"></div>
+    <div class="match-col" id="match-right"></div>
+  </div>
+  <div class="feedback" id="m-feedback"></div>
+  <button class="next-btn hidden" id="m-next" onclick="nextMatch()">New Round →</button>
+</div>
+
+<script>
+const verbs = [
+  { inf: "go", past: "went", pp: "gone", tr: "іти / їхати" },
+  { inf: "come", past: "came", pp: "come", tr: "приходити" },
+  { inf: "see", past: "saw", pp: "seen", tr: "бачити" },
+  { inf: "know", past: "knew", pp: "known", tr: "знати" },
+  { inf: "get", past: "got", pp: "gotten", tr: "отримувати" },
+  { inf: "give", past: "gave", pp: "given", tr: "давати" },
+  { inf: "take", past: "took", pp: "taken", tr: "брати" },
+  { inf: "make", past: "made", pp: "made", tr: "робити" },
+  { inf: "think", past: "thought", pp: "thought", tr: "думати" },
+  { inf: "say", past: "said", pp: "said", tr: "говорити" },
+  { inf: "buy", past: "bought", pp: "bought", tr: "купувати" },
+  { inf: "bring", past: "brought", pp: "brought", tr: "приносити" },
+  { inf: "write", past: "wrote", pp: "written", tr: "писати" },
+  { inf: "read", past: "read", pp: "read", tr: "читати" },
+  { inf: "speak", past: "spoke", pp: "spoken", tr: "говорити" },
+  { inf: "run", past: "ran", pp: "run", tr: "бігти" },
+  { inf: "eat", past: "ate", pp: "eaten", tr: "їсти" },
+  { inf: "drink", past: "drank", pp: "drunk", tr: "пити" },
+  { inf: "sleep", past: "slept", pp: "slept", tr: "спати" },
+  { inf: "sing", past: "sang", pp: "sung", tr: "співати" },
+  { inf: "swim", past: "swam", pp: "swum", tr: "плавати" },
+  { inf: "drive", past: "drove", pp: "driven", tr: "водити" },
+  { inf: "fly", past: "flew", pp: "flown", tr: "літати" },
+  { inf: "find", past: "found", pp: "found", tr: "знаходити" },
+  { inf: "feel", past: "felt", pp: "felt", tr: "відчувати" },
+  { inf: "leave", past: "left", pp: "left", tr: "залишати" },
+  { inf: "lose", past: "lost", pp: "lost", tr: "втрачати" },
+  { inf: "win", past: "won", pp: "won", tr: "перемагати" },
+  { inf: "hear", past: "heard", pp: "heard", tr: "чути" },
+  { inf: "stand", past: "stood", pp: "stood", tr: "стояти" },
+];
+
+// ---- SPEECH ----
+let currentVerbIndex = 0;
+let currentQuizVerbIndex = 0;
+
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'en-GB';
+  utt.rate = 0.85;
+  utt.pitch = 1;
+  // Try to find a British English voice
+  const voices = window.speechSynthesis.getVoices();
+  const preferred = voices.find(v => v.lang === 'en-GB') ||
+                    voices.find(v => v.lang.startsWith('en'));
+  if (preferred) utt.voice = preferred;
+  window.speechSynthesis.speak(utt);
+}
+
+function speakWord(event, type) {
+  event.stopPropagation();
+  const btn = event.currentTarget;
+  btn.classList.add('speaking');
+  setTimeout(() => btn.classList.remove('speaking'), 800);
+
+  const v = verbs[currentVerbIndex];
+  if (type === 'inf') speak(v.inf);
+  else if (type === 'past') speak(v.past);
+  else if (type === 'pp') speak(v.pp);
+  else if (type === 'quiz-inf') {
+    const qv = verbs[currentQuizVerbIndex];
+    speak(qv.inf);
+  }
+}
+
+function speakText(text, btn) {
+  if (btn) {
+    btn.classList.add('speaking');
+    setTimeout(() => btn.classList.remove('speaking'), 800);
+  }
+  speak(text);
+}
+
+// Preload voices
+if (window.speechSynthesis) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+let mode = 'flashcard';
+let correct = 0, wrong = 0, streak = 0;
+let fcIndex = 0, fcFlipped = false;
+let fcOrder = [];
+let quizIndex = 0, quizOrder = [];
+let quizAnswered = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function updateScores() {
+  document.getElementById('score-correct').textContent = correct;
+  document.getElementById('score-wrong').textContent = wrong;
+  document.getElementById('score-streak').textContent = streak;
+}
+
+function updateProgress(index, total) {
+  document.getElementById('progress-fill').style.width = ((index / total) * 100) + '%';
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', ['flashcard','quiz','match','voice'][i] === m);
+  });
+  document.getElementById('flashcard-mode').classList.toggle('hidden', m !== 'flashcard');
+  document.getElementById('quiz-mode').classList.toggle('hidden', m !== 'quiz');
+  document.getElementById('match-mode').classList.toggle('hidden', m !== 'match');
+  document.getElementById('voice-mode').classList.toggle('hidden', m !== 'voice');
+
+  if (m === 'flashcard') initFlashcard();
+  if (m === 'quiz') initQuiz();
+  if (m === 'match') initMatch();
+  if (m === 'voice') initVoice();
+}
+
+// ---- FLASHCARD ----
+function initFlashcard() {
+  fcOrder = shuffle(verbs.map((_, i) => i));
+  fcIndex = 0;
+  showFlashcard();
+}
+
+function showFlashcard() {
+  fcFlipped = false;
+  currentVerbIndex = fcOrder[fcIndex % fcOrder.length];
+  const v = verbs[currentVerbIndex];
+  document.getElementById('fc-label').textContent = 'Infinitive';
+  document.getElementById('fc-verb').textContent = v.inf;
+  document.getElementById('fc-translation').textContent = v.tr;
+  document.getElementById('fc-forms').classList.add('hidden');
+  document.getElementById('fc-past').textContent = v.past;
+  document.getElementById('fc-pp').textContent = v.pp;
+  document.querySelector('#flashcard .badge').textContent = 'tap to flip';
+  updateProgress(fcIndex % verbs.length, verbs.length);
+  // Auto-speak the infinitive
+  setTimeout(() => speak(v.inf), 300);
+}
+
+function flipCard() {
+  if (fcFlipped) return;
+  fcFlipped = true;
+  document.getElementById('fc-label').textContent = 'Forms';
+  document.getElementById('fc-forms').classList.remove('hidden');
+  document.getElementById('fc-translation').textContent = '';
+  document.querySelector('#flashcard .badge').textContent = `${fcIndex + 1} / ${verbs.length}`;
+}
+
+function nextFlashcard() {
+  fcIndex++;
+  showFlashcard();
+}
+
+// ---- QUIZ ----
+function initQuiz() {
+  quizOrder = shuffle(verbs.map((_, i) => i));
+  quizIndex = 0;
+  showQuiz();
+}
+
+function showQuiz() {
+  quizAnswered = false;
+  document.getElementById('q-feedback').textContent = '';
+  document.getElementById('q-feedback').className = 'feedback';
+  document.getElementById('q-next').style.display = 'none';
+
+  currentQuizVerbIndex = quizOrder[quizIndex % quizOrder.length];
+  const v = verbs[currentQuizVerbIndex];
+  const types = ['past', 'pp'];
+  const type = types[Math.floor(Math.random() * 2)];
+  const label = type === 'past' ? 'Past Simple' : 'Past Participle';
+
+  document.getElementById('q-question').textContent = `What is the ${label} of:`;
+  document.getElementById('q-verb').textContent = v.inf;
+  document.getElementById('q-hint').textContent = v.tr;
+  // Auto-speak the verb
+  setTimeout(() => speak(v.inf), 300);
+
+  // Generate options
+  const correct_ans = v[type];
+  const others = shuffle(verbs.filter((_, i) => i !== quizOrder[quizIndex % quizOrder.length]))
+    .slice(0, 3)
+    .map(x => x[type]);
+  const options = shuffle([correct_ans, ...others]);
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => checkQuiz(btn, opt, correct_ans);
+    grid.appendChild(btn);
+  });
+
+  updateProgress(quizIndex % verbs.length, verbs.length);
+}
+
+function checkQuiz(btn, selected, correct_ans) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => {
+    if (b.textContent === correct_ans) b.classList.add('correct');
+  });
+
+  const fb = document.getElementById('q-feedback');
+  if (selected === correct_ans) {
+    correct++; streak++;
+    btn.classList.add('correct');
+    fb.textContent = '✅ Correct!';
+    fb.className = 'feedback correct';
+    setTimeout(() => speak(correct_ans), 400);
+  } else {
+    wrong++; streak = 0;
+    btn.classList.add('wrong');
+    fb.textContent = `❌ Correct: ${correct_ans}`;
+    fb.className = 'feedback wrong';
+    setTimeout(() => speak(correct_ans), 400);
+  }
+  updateScores();
+  document.getElementById('q-next').style.display = 'block';
+}
+
+function nextQuiz() {
+  quizIndex++;
+  showQuiz();
+}
+
+// ---- MATCH ----
+let matchSelected = null;
+let matchPairs = [];
+let matchMatched = 0;
+
+function initMatch() {
+  matchSelected = null;
+  matchMatched = 0;
+  document.getElementById('m-feedback').textContent = '';
+  document.getElementById('m-next').classList.add('hidden');
+
+  matchPairs = shuffle(verbs).slice(0, 5);
+  const lefts = shuffle(matchPairs.map(v => ({ id: v.inf, text: v.inf, type: 'inf' })));
+  const rights = shuffle(matchPairs.map(v => ({ id: v.inf, text: v.past, type: 'past' })));
+
+  const leftCol = document.getElementById('match-left');
+  const rightCol = document.getElementById('match-right');
+  leftCol.innerHTML = '';
+  rightCol.innerHTML = '';
+
+  lefts.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'match-btn';
+    btn.dataset.id = item.id;
+    btn.dataset.type = item.type;
+    btn.innerHTML = `${item.text} <span style="font-size:0.8rem;opacity:0.7">🔊</span>`;
+    btn.onclick = (e) => {
+      speakText(item.text, null);
+      selectMatch(btn);
+    };
+    leftCol.appendChild(btn);
+  });
+
+  rights.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'match-btn';
+    btn.dataset.id = item.id;
+    btn.dataset.type = item.type;
+    btn.innerHTML = `${item.text} <span style="font-size:0.8rem;opacity:0.7">🔊</span>`;
+    btn.onclick = (e) => {
+      speakText(item.text, null);
+      selectMatch(btn);
+    };
+    rightCol.appendChild(btn);
+  });
+}
+
+function selectMatch(btn) {
+  if (btn.classList.contains('matched')) return;
+
+  if (!matchSelected) {
+    matchSelected = btn;
+    btn.classList.add('selected');
+    return;
+  }
+
+  if (matchSelected === btn) {
+    btn.classList.remove('selected');
+    matchSelected = null;
+    return;
+  }
+
+  if (matchSelected.dataset.type === btn.dataset.type) {
+    matchSelected.classList.remove('selected');
+    matchSelected = btn;
+    document.querySelectorAll('.match-btn.selected').forEach(b => {
+      if (b !== btn) b.classList.remove('selected');
+    });
+    btn.classList.add('selected');
+    return;
+  }
+
+  const a = matchSelected, b = btn;
+  a.classList.remove('selected');
+
+  if (a.dataset.id === b.dataset.id) {
+    a.classList.add('matched');
+    b.classList.add('matched');
+    correct++; streak++;
+    matchMatched++;
+    document.getElementById('m-feedback').textContent = '✅ Match!';
+    document.getElementById('m-feedback').className = 'feedback correct';
+    if (matchMatched === matchPairs.length) {
+      setTimeout(() => {
+        document.getElementById('m-feedback').textContent = '🎉 All matched!';
+        document.getElementById('m-next').classList.remove('hidden');
+      }, 500);
+    }
+  } else {
+    wrong++; streak = 0;
+    a.classList.add('wrong-match');
+    b.classList.add('wrong-match');
+    document.getElementById('m-feedback').textContent = '❌ Try again';
+    document.getElementById('m-feedback').className = 'feedback wrong';
+    setTimeout(() => {
+      a.classList.remove('wrong-match');
+      b.classList.remove('wrong-match');
+      document.getElementById('m-feedback').textContent = '';
+    }, 600);
+  }
+
+  updateScores();
+  matchSelected = null;
+}
+
+function nextMatch() {
+  initMatch();
+}
+
+// ---- VOICE MODE ----
+let voiceOrder = [];
+let voiceIndex = 0;
+let voiceType = 'past';
+let recognition = null;
+let isListening = false;
+let currentVoiceVerbIndex = 0;
+
+function initVoice() {
+  stopMic();
+  const check = document.getElementById('voice-support-check');
+  const area = document.getElementById('voice-game-area');
+
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    check.innerHTML = `<div class="no-support">
+      🎤 Voice recognition requires <strong>Chrome browser</strong>.<br><br>
+      Save this file to your phone and open it in <strong>Chrome</strong> — then voice mode will work!<br><br>
+      <small>Other modes (Cards, Quiz, Match) work everywhere.</small>
+    </div>`;
+    area.classList.add('hidden');
+    return;
+  }
+
+  check.innerHTML = '';
+  area.classList.remove('hidden');
+  voiceOrder = shuffle(verbs.map((_, i) => i));
+  voiceIndex = 0;
+  showVoice();
+}
+
+function showVoice() {
+  stopMic();
+  currentVoiceVerbIndex = voiceOrder[voiceIndex % voiceOrder.length];
+  const v = verbs[currentVoiceVerbIndex];
+  const types = ['past', 'pp'];
+  voiceType = types[Math.floor(Math.random() * 2)];
+  const label = voiceType === 'past' ? 'Past Simple' : 'Past Participle';
+
+  document.getElementById('v-task').textContent = `Say the ${label} of:`;
+  document.getElementById('v-verb').textContent = v.inf;
+  document.getElementById('v-hint').textContent = v.tr;
+  document.getElementById('v-result').textContent = '';
+  document.getElementById('v-status').textContent = 'Press the mic and say the answer';
+  document.getElementById('v-reveal').style.display = 'none';
+  document.getElementById('mic-btn').className = 'mic-btn';
+  updateProgress(voiceIndex % verbs.length, verbs.length);
+  setTimeout(() => speak(v.inf), 300);
+}
+
+function toggleMic() {
+  if (isListening) { stopMic(); return; }
+  startMic();
+}
+
+function startMic() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 5;
+
+  recognition.onstart = () => {
+    isListening = true;
+    document.getElementById('mic-btn').className = 'mic-btn listening';
+    document.getElementById('v-status').textContent = '🔴 Listening... say the verb form';
+  };
+
+  recognition.onresult = (e) => {
+    const alternatives = Array.from(e.results[0]).map(a => a.transcript.trim().toLowerCase());
+    processVoiceResult(alternatives);
+  };
+
+  recognition.onerror = (e) => {
+    isListening = false;
+    document.getElementById('mic-btn').className = 'mic-btn';
+    if (e.error === 'not-allowed') {
+      document.getElementById('v-status').textContent = '❌ Microphone access denied. Allow mic in browser settings.';
+    } else {
+      document.getElementById('v-status').textContent = `Error: ${e.error}. Try again.`;
+    }
+  };
+
+  recognition.onend = () => {
+    isListening = false;
+    document.getElementById('mic-btn').className = 'mic-btn';
+  };
+
+  recognition.start();
+}
+
+function stopMic() {
+  if (recognition) { try { recognition.stop(); } catch(e) {} recognition = null; }
+  isListening = false;
+  const btn = document.getElementById('mic-btn');
+  if (btn) btn.className = 'mic-btn';
+}
+
+function processVoiceResult(alternatives) {
+  const v = verbs[currentVoiceVerbIndex];
+  const correctAnswer = v[voiceType];
+  const heard = alternatives[0];
+
+  document.getElementById('v-result').textContent = `I heard: "${heard}"`;
+
+  const isCorrect = alternatives.some(alt => alt === correctAnswer.toLowerCase() || alt.includes(correctAnswer.toLowerCase()));
+
+  if (isCorrect) {
+    correct++; streak++;
+    document.getElementById('v-status').textContent = '✅ Correct! Well done!';
+    document.getElementById('v-status').style.color = '#2ecc71';
+    speak(correctAnswer);
+  } else {
+    wrong++; streak = 0;
+    document.getElementById('v-status').textContent = `❌ Not quite! Correct: "${correctAnswer}"`;
+    document.getElementById('v-status').style.color = '#e74c3c';
+    setTimeout(() => speak(correctAnswer), 400);
+    document.getElementById('v-reveal').textContent = `✅ ${correctAnswer}`;
+    document.getElementById('v-reveal').style.display = 'block';
+  }
+  updateScores();
+}
+
+function showAnswer() {
+  const v = verbs[currentVoiceVerbIndex];
+  const ans = v[voiceType];
+  document.getElementById('v-reveal').textContent = `✅ ${ans}`;
+  document.getElementById('v-reveal').style.display = 'block';
+  speak(ans);
+}
+
+function nextVoice() {
+  document.getElementById('v-status').style.color = '';
+  voiceIndex++;
+  showVoice();
+}
+
+// Update speakWord for voice mode
+const _origSpeakWord = speakWord;
+speakWord = function(event, type) {
+  if (type === 'voice-inf') {
+    event.stopPropagation();
+    const btn = event.currentTarget;
+    btn.classList.add('speaking');
+    setTimeout(() => btn.classList.remove('speaking'), 800);
+    speak(verbs[currentVoiceVerbIndex].inf);
+    return;
+  }
+  _origSpeakWord(event, type);
+};
+
+// Init
+initFlashcard();
+</script>
+</body>
+</html>
